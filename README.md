@@ -2,7 +2,10 @@
 
 A lightweight battery bar for the Windows 11 taskbar, written in native C++ (Win32 + GDI+). Neon glow design, live percentage, charging animation, and automatic startup at login. The exe is about 300 KB and has no dependencies.
 
-<!-- Add a screenshot here: ![BatteryBar](screenshot.png) -->
+<p align="center">
+  <img src="visual%201.png" width="45%" alt="BatteryBar charging">
+  <img src="visual%202.png" width="45%" alt="BatteryBar low battery">
+</p>
 
 ## Features
 
