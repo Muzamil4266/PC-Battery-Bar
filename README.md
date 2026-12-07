@@ -100,4 +100,4 @@ Colors are stored in `HKCU\Software\BatteryBar` (`ColorCharging`, `ColorNormal`,
 
 ## License
 
-MIT
+GPL3
