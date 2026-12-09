@@ -98,6 +98,38 @@ Colors are stored in `HKCU\Software\BatteryBar` (`ColorCharging`, `ColorNormal`,
 | Single instance | Named mutex `Local\BatteryBar_SingleInstance` |
 | Autostart | `HKCU\...\Run` plus a Task Scheduler logon task created from XML via `schtasks` |
 
+
+IN V2 FIXES 
+
+THE PROBLEMS THAT WAS FIXED
+There is nothing wrong with Battery Bar. The only problem is that on a random day when the laptop restarts, Battery Bar doesn't appear. Then when I restart again, it appears again. On nearly every restart of the laptop, Battery Bar appears. I usually shut down my laptop every day after work, and when I restart it, Battery Bar appears. But on a random day when I wake up my laptop, Battery Bar doesn't appear, and then I have to restart the laptop one more time—only then does it appear. Then it keeps appearing every day. Then again, on a random day, Battery Bar doesn't appear, and I restart my laptop again, and it appears again.
+
+THE FIXES BY CLAUDE
+
+Made 4 targeted fixes so BatteryBar.exe no longer silently dies or gets blocked during early Windows startup:
+
+Retried Graphics Startup (GdiplusStartup) for 30 Seconds
+
+Before: If BatteryBar launched too early at login before Windows finished loading the graphics stack, GdiplusStartup failed once and immediately exited the app.
+
+Now: It retries once every second for up to 30 seconds (for (int i = 0; gs != Gdiplus::Ok && i < 30; ++i)) before giving up.
+
+Retried Window Creation (CreateWindowExW) for 30 Seconds
+
+Before: If creating the overlay window failed during heavy boot activity, the app immediately exited.
+
+Now: It retries once every second for up to 30 seconds before exiting.
+
+Added a Self-Healing Single-Instance Check (EnsureSingleInstance)
+
+Before: If the HKCU Run instance started first, froze, or died without creating a window, the backup Task Scheduler instance (which runs 15 seconds later) saw the BatteryBar_SingleInstance lock and quietly exited—leaving you with zero bars.
+
+Now: The first instance saves its Process ID (PublishOwnerPid()). If a second instance sees the lock, it waits up to 20 seconds to check if a real, responsive BatteryBarWindow exists (OwnerLooksHealthy()). If not, it forcefully terminates the stuck first process and takes over.
+
+Added Extra Startup Diagnostic Logs
+
+Added LogInfo checkpoints at each boot stage (GDI+ ready, Window created, Bar placed at ..., and Message loop started) so battery_bar.log shows the exact step if anything ever stalls again.
+
 ## License
 
 GPL3
